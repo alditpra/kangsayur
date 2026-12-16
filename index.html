@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KangSayur — Belanja & Jual Sayur</title>
+<style>
+:root{--green:#1d7a3a;--green2:#145c2b;--lime:#e8f5e9;--ink:#17211a;--mut:#68766c;--line:#e3eae4;--amber:#f59e0b;--bg:#f7faf7}
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{background:var(--bg);color:var(--ink);padding-bottom:96px}
+header{position:sticky;top:0;z-index:20;background:rgba(247,250,247,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:14px 16px 10px}
+.logo{display:flex;align-items:center;gap:10px}.mark{width:40px;height:40px;border-radius:12px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:22px}
+h1{font-size:20px;letter-spacing:-.02em}.sub{font-size:12px;color:var(--mut)}
+.tabs{display:flex;background:#e9f0ea;border-radius:999px;padding:4px;margin-top:12px}
+.tabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:999px;font-weight:700;color:var(--mut);cursor:pointer;transition:.18s}
+.tabs button.on{background:#fff;color:var(--green2);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+main{max-width:760px;margin:auto;padding:16px}
+.hero{background:linear-gradient(135deg,var(--green),#2e9e52);color:#fff;border-radius:20px;padding:20px;margin-bottom:16px}
+.hero h2{font-size:24px;line-height:1.15;letter-spacing:-.02em}.hero p{opacity:.92;font-size:14px;margin-top:6px}
+.badge{display:inline-block;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:10px}
+.search{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:14px;font-size:15px;background:#fff;margin-bottom:12px}
+.chips{display:flex;gap:8px;overflow:auto;padding-bottom:4px;margin-bottom:12px}
+.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;padding:8px 13px;border-radius:999px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.thumb{height:96px;display:grid;place-items:center;font-size:52px;background:var(--lime)}
+.card .b{padding:12px}.name{font-weight:800}.unit{font-size:12px;color:var(--mut)}
+.price{font-weight:800;color:var(--green2);margin:6px 0 10px}.price small{color:var(--mut);font-weight:500}
+.add{width:100%;border:0;background:var(--green);color:#fff;padding:10px;border-radius:11px;font-weight:800;cursor:pointer;transition:transform .12s}
+.add:active{transform:scale(.97)}
+.step{display:flex;align-items:center;justify-content:space-between;background:var(--lime);border-radius:11px;padding:4px}
+.step button{width:34px;height:34px;border:0;border-radius:9px;background:#fff;font-size:18px;font-weight:800;cursor:pointer}
+.out{opacity:.55}.out .add{background:#9db3a2}
+.cartbar{position:fixed;left:16px;right:16px;bottom:16px;max-width:728px;margin:auto;background:var(--green2);color:#fff;border:0;border-radius:16px;padding:16px;font-size:15px;font-weight:800;display:none;justify-content:space-between;cursor:pointer;box-shadow:0 12px 30px rgba(20,92,43,.35)}
+form{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:12px}
+label{font-size:13px;font-weight:700;color:var(--mut);display:grid;gap:6px}
+input,select,textarea{padding:12px;border:1px solid var(--line);border-radius:12px;font-size:15px;width:100%}
+.buyprice{background:var(--lime);border-radius:14px;padding:14px;font-size:14px}
+.buyprice b{color:var(--green2);font-size:18px}
+.wa{border:0;background:#25d366;color:#07351a;padding:15px;border-radius:14px;font-weight:900;font-size:15px;cursor:pointer}
+.note{font-size:12px;color:var(--mut);text-align:center;margin-top:14px}
+.hidden{display:none}
+dialog{border:0;border-radius:20px;padding:0;width:min(92vw,440px)}dialog::backdrop{background:rgba(0,0,0,.45)}
+.sheet{padding:20px;display:grid;gap:12px}.row{display:flex;justify-content:space-between;font-size:14px}
+.total{font-weight:900;font-size:17px;border-top:1px dashed var(--line);padding-top:10px}
+</style></head><body>
+<header>
+ <div class="logo"><div class="mark">🥬</div><div><h1>KangSayur</h1><div class="sub">Warung sayur antar–jemput · buka 05.00–20.00</div></div></div>
+ <div class="tabs"><button id="tabBuy" class="on" onclick="mode('buy')">🛒 Belanja Sayur</button><button id="tabSell" onclick="mode('sell')">🌱 Jual Hasil Panen</button></div>
+</header>
+<main>
+<section id="buy">
+ <div class="hero"><span class="badge">Harga hari ini · <span id="today"></span></span><h2>Sayur segar dari petani sekitar, diantar ke rumahmu.</h2><p>Pesan sebelum 15.00, diantar hari ini juga. Bayar di tempat atau transfer.</p></div>
+ <input class="search" id="q" placeholder="Cari sayur… mis. bayam, cabai, tomat" oninput="render()">
+ <div class="chips" id="chips"></div>
+ <div class="grid" id="grid"></div>
+ <p class="note">Harga & stok diperbarui tiap pagi oleh KangSayur.</p>
+</section>
+<section id="sell" class="hidden">
+ <div class="hero"><span class="badge">Untuk petani</span><h2>Punya hasil panen? KangSayur jemput ke kebunmu.</h2><p>Isi form singkat ini, lanjut ngobrol di WhatsApp. Harga beli hari ini tampil di bawah.</p></div>
+ <form onsubmit="sellWA(event)">
+  <label>Nama petani<input id="sName" required placeholder="mis. Pak Dedi"></label>
+  <label>Komoditas<select id="sItem" onchange="buyPrice()"></select></label>
+  <div class="buyprice">Harga beli KangSayur hari ini<br><b id="sPrice"></b></div>
+  <label>Perkiraan jumlah (kg)<input id="sQty" type="number" min="1" required placeholder="mis. 50"></label>
+  <label>Lokasi kebun / desa<input id="sLoc" required placeholder="mis. Desa Sukamaju, dekat balai desa"></label>
+  <label>Kapan siap dijemput?<select id="sWhen"><option>Hari ini</option><option>Besok pagi</option><option>Besok sore</option><option>Lusa</option></select></label>
+  <label>Catatan (opsional)<textarea id="sNote" rows="2" placeholder="mis. cabai rawit merah, baru petik"></textarea></label>
+  <button class="wa">💬 Tawarkan via WhatsApp</button>
+ </form>
+ <p class="note">Timbangan & kualitas dicek saat penjemputan. Pembayaran tunai/transfer di tempat.</p>
+</section>
+</main>
+<button class="cartbar" id="cartbar" onclick="openCart()"><span id="cartInfo"></span><span>Lihat Pesanan →</span></button>
+<dialog id="dlg"><div class="sheet">
+ <h3>Pesananmu</h3><div id="cartRows"></div>
+ <div class="row"><span>Ongkir antar</span><span id="ship"></span></div>
+ <div class="row total"><span>Total</span><span id="grand"></span></div>
+ <label>Nama<input id="cName" placeholder="Nama penerima"></label>
+ <label>Alamat antar<textarea id="cAddr" rows="2" placeholder="Alamat lengkap + patokan"></textarea></label>
+ <button class="wa" onclick="orderWA()">💬 Pesan via WhatsApp</button>
+ <button class="chip" onclick="dlg.close()">Kembali belanja</button>
+</div></dialog>
+<script>
+const WA='6281234567890'; // GANTI nomor WA warung
+const P=[
+ {n:'Bayam',c:'Sayur Daun',e:'🥬',u:'ikat',p:5000,b:2500,s:1},
+ {n:'Kangkung',c:'Sayur Daun',e:'🌿',u:'ikat',p:4000,b:2000,s:1},
+ {n:'Sawi Hijau',c:'Sayur Daun',e:'🥗',u:'ikat',p:6000,b:3000,s:1},
+ {n:'Cabai Rawit Merah',c:'Cabai & Bumbu',e:'🌶️',u:'kg',p:48000,b:35000,s:1},
+ {n:'Cabai Merah Keriting',c:'Cabai & Bumbu',e:'🌶️',u:'kg',p:38000,b:27000,s:1},
+ {n:'Bawang Merah',c:'Cabai & Bumbu',e:'🧅',u:'kg',p:34000,b:25000,s:1},
+ {n:'Tomat',c:'Buah Sayur',e:'🍅',u:'kg',p:12000,b:7000,s:1},
+ {n:'Terong Ungu',c:'Buah Sayur',e:'🍆',u:'kg',p:10000,b:6000,s:1},
+ {n:'Timun',c:'Buah Sayur',e:'🥒',u:'kg',p:8000,b:4500,s:1},
+ {n:'Wortel',c:'Umbi & Akar',e:'🥕',u:'kg',p:14000,b:9000,s:1},
+ {n:'Kentang',c:'Umbi & Akar',e:'🥔',u:'kg',p:16000,b:11000,s:0},
+ {n:'Jagung Manis',c:'Buah Sayur',e:'🌽',u:'kg',p:9000,b:5500,s:1},
+];
+const cart={};let cat='Semua';
+const rp=v=>'Rp'+v.toLocaleString('id-ID');
+today.textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'});
+const cats=['Semua',...new Set(P.map(x=>x.c))];
+chips.innerHTML=cats.map(c=>`<button class="chip${c==cat?' on':''}" onclick="cat='${c}';render()">${c}</button>`).join('');
+function render(){
+ chips.innerHTML=cats.map(c=>`<button class="chip${c==cat?' on':''}" onclick="cat='${c}';render()">${c}</button>`).join('');
+ const q=document.getElementById('q').value.toLowerCase();
+ grid.innerHTML=P.filter(x=>(cat=='Semua'||x.c==cat)&&x.n.toLowerCase().includes(q)).map(x=>{
+  const i=P.indexOf(x),n=cart[i]||0;
+  const btn=!x.s?'<button class="add" disabled>Habis hari ini</button>'
+   :n?`<div class="step"><button onclick="chg(${i},-1)">−</button><b>${n}</b><button onclick="chg(${i},1)">+</button></div>`
+   :`<button class="add" onclick="chg(${i},1)">+ Keranjang</button>`;
+  return `<div class="card${x.s?'':' out'}"><div class="thumb">${x.e}</div><div class="b"><div class="name">${x.n}</div><div class="unit">per ${x.u}</div><div class="price">${rp(x.p)} <small>/${x.u}</small></div>${btn}</div></div>`}).join('')
+  ||'<p style="color:var(--mut)">Tidak ketemu. Coba kata lain.</p>';
+ const items=Object.values(cart).reduce((a,b)=>a+b,0),tot=Object.entries(cart).reduce((a,[i,n])=>a+P[i].p*n,0);
+ cartbar.style.display=items?'flex':'none';
+ cartInfo.textContent=`${items} item · ${rp(tot)}`;
+}
+function chg(i,d){cart[i]=(cart[i]||0)+d;if(cart[i]<=0)delete cart[i];render()}
+function totals(){const t=Object.entries(cart).reduce((a,[i,n])=>a+P[i].p*n,0);const ship=t>=50000?0:5000;return{t,ship,g:t+ship}}
+function openCart(){const{t,ship,g}=totals();
+ cartRows.innerHTML=Object.entries(cart).map(([i,n])=>`<div class="row"><span>${P[i].n} × ${n} ${P[i].u}</span><span>${rp(P[i].p*n)}</span></div>`).join('');
+ document.getElementById('ship').textContent=ship?rp(ship):'Gratis 🎉';
+ grand.textContent=rp(g);dlg.showModal()}
+function orderWA(){const{t,ship,g}=totals();
+ const lines=Object.entries(cart).map(([i,n])=>`• ${P[i].n} ${n} ${P[i].u} — ${rp(P[i].p*n)}`).join('\n');
+ const msg=`Halo KangSayur, saya mau pesan:\n${lines}\nOngkir: ${ship?rp(ship):'Gratis'}\nTotal: ${rp(g)}\n\nNama: ${cName.value||'-'}\nAlamat: ${cAddr.value||'-'}`;
+ open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank')}
+sItem.innerHTML=P.map((x,i)=>`<option value="${i}">${x.n}</option>`).join('');
+function buyPrice(){const x=P[sItem.value];sPrice.textContent=`${rp(x.b)} / ${x.u}`}
+function sellWA(e){e.preventDefault();const x=P[sItem.value];
+ const msg=`Halo KangSayur, saya ${sName.value} mau jual hasil panen:\n• ${x.n} ±${sQty.value} kg\n• Harga beli hari ini: ${rp(x.b)}/${x.u}\n• Lokasi: ${sLoc.value}\n• Siap dijemput: ${sWhen.value}${sNote.value?'\n• Catatan: '+sNote.value:''}`;
+ open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank')}
+function mode(m){buy.classList.toggle('hidden',m!='buy');sell.classList.toggle('hidden',m!='sell');
+ tabBuy.classList.toggle('on',m=='buy');tabSell.classList.toggle('on',m=='sell');
+ cartbar.style.display=m=='buy'&&Object.keys(cart).length?'flex':'none';scrollTo(0,0)}
+render();buyPrice();
+</script></body></html>
